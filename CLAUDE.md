@@ -32,5 +32,14 @@ Single-user app. No authentication in V1. Local state plus Supabase for data per
 - Component library: See /docs/component-spec.md -- use existing components before creating new ones
 - Build plan: See /docs/build-plan.md -- build phase by phase, do not jump ahead
 - Project context: See /docs/project-context.md -- full project intake and design decisions
-- Project context skill: See /.claude/commands/project-context.md -- use /project-context to generate a structured context doc from any brief or notes
-- Prompt optimizer skill: See /.claude/commands/prompt-optimizer.md -- use /prompt-optimizer to evaluate and refine instructions before sending them
+- Project context skill: See ~/.claude/commands/project-context.md -- use /project-context to generate a structured context doc from any brief or notes
+- Prompt optimizer skill: See ~/.claude/commands/prompt-optimizer.md -- use /prompt-optimizer to evaluate and refine instructions before sending them
+- Design system generator skill: See /.claude/commands/design-system-generator.md -- use /design-system-generator to define the visual language of the product through a guided conversation
+
+## Design System
+
+This project has a defined design system. Reference these files when building any UI:
+- **Visual artifact:** `docs/design-system.html` — open in a browser to preview colors, typography, spacing, and shape
+- **Documentation & tokens:** `docs/design-system.md` — full design rationale, all token values, and CSS custom properties
+
+Always use the design tokens defined in the design system when writing styles. Do not hard-code colors, font sizes, spacing, or border-radius values — use the corresponding CSS custom property from the token system.

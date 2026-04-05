@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clean Shopper — Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       DESIGN TOKENS — CSS Custom Properties
+       ============================================ */
+    :root {
+      /* Primary Colors */
+      --color-primary: #4A7C59;
+      --color-primary-light: #7BA892;
+      --color-primary-dark: #2D5C3E;
+      --color-primary-subtle: #EAF2EC;
+
+      /* Semantic Colors */
+      --color-success: #4A7C59;
+      --color-warning: #B07D3A;
+      --color-error: #A63D2F;
+      --color-info: #4A6FA5;
+
+      /* Neutral Scale */
+      --neutral-50: #FAFAF7;
+      --neutral-100: #F2F1EC;
+      --neutral-200: #E5E3DB;
+      --neutral-300: #CCC9BC;
+      --neutral-400: #B0AC9E;
+      --neutral-500: #8C8779;
+      --neutral-600: #6B6659;
+      --neutral-700: #4A4640;
+      --neutral-800: #2E2B26;
+      --neutral-900: #1A1814;
+
+      /* Surface Colors */
+      --surface-page: #FAFAF7;
+      --surface-card: #FFFFFF;
+      --surface-secondary: #F2F1EC;
+      --surface-overlay: rgba(26, 24, 20, 0.4);
+
+      /* Typography */
+      --font-primary: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'DM Mono', 'Courier New', Courier, monospace;
+
+      --text-display: 2.986rem;
+      --text-h1: 2.389rem;
+      --text-h2: 1.953rem;
+      --text-h3: 1.563rem;
+      --text-h4: 1.25rem;
+      --text-body: 1rem;
+      --text-small: 0.875rem;
+      --text-caption: 0.75rem;
+
+      /* Spacing */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+
+      /* Border Radius */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      /* Shadows */
+      --shadow-sm: 0 1px 3px rgba(26, 24, 20, 0.06), 0 1px 2px rgba(26, 24, 20, 0.04);
+      --shadow-md: 0 4px 12px rgba(26, 24, 20, 0.08), 0 2px 4px rgba(26, 24, 20, 0.04);
+      --shadow-lg: 0 12px 32px rgba(26, 24, 20, 0.12), 0 4px 8px rgba(26, 24, 20, 0.06);
+
+      /* Motion */
+      --duration-fast: 120ms;
+      --duration-normal: 200ms;
+      --duration-slow: 320ms;
+      --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-in: cubic-bezier(0.4, 0, 1, 1);
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --duration-fast: 0ms;
+        --duration-normal: 0ms;
+        --duration-slow: 0ms;
+      }
+    }
+
+    /* ============================================
+       BASE STYLES
+       ============================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      font-size: var(--text-body);
+      line-height: 1.6;
+      color: var(--neutral-700);
+      background-color: var(--surface-page);
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 var(--space-12);
+    }
+
+    section {
+      padding: var(--space-16) 0;
+      border-bottom: 1px solid var(--neutral-200);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    h2 {
+      font-size: var(--text-h2);
+      font-weight: 400;
+      color: var(--neutral-900);
+      letter-spacing: -0.01em;
+      margin-bottom: var(--space-10);
+    }
+
+    h3 {
+      font-size: var(--text-h3);
+      font-weight: 500;
+      color: var(--neutral-800);
+      letter-spacing: -0.01em;
+      margin-bottom: var(--space-6);
+    }
+
+    p {
+      color: var(--neutral-600);
+      max-width: 68ch;
+    }
+
+    .label {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: var(--neutral-500);
+      margin-top: var(--space-2);
+    }
+
+    .section-intro {
+      font-size: var(--text-body);
+      color: var(--neutral-600);
+      max-width: 60ch;
+      margin-bottom: var(--space-10);
+      line-height: 1.6;
+    }
+
+    /* ============================================
+       HEADER
+       ============================================ */
+    .site-header {
+      padding: var(--space-16) 0 var(--space-12);
+      border-bottom: 1px solid var(--neutral-200);
+    }
+
+    .header-meta {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: var(--neutral-400);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-6);
+    }
+
+    .header-title {
+      font-size: var(--text-display);
+      font-weight: 300;
+      color: var(--neutral-900);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: var(--space-8);
+    }
+
+    .header-direction {
+      font-size: var(--text-body);
+      color: var(--neutral-600);
+      max-width: 64ch;
+      line-height: 1.7;
+      border-left: 2px solid var(--color-primary-light);
+      padding-left: var(--space-6);
+    }
+
+    /* ============================================
+       DESIGN PRINCIPLES
+       ============================================ */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-6);
+    }
+
+    .principle-card {
+      background: var(--surface-card);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .principle-name {
+      font-size: var(--text-small);
+      font-weight: 600;
+      color: var(--color-primary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-3);
+    }
+
+    .principle-statement {
+      font-size: var(--text-body);
+      font-weight: 500;
+      color: var(--neutral-800);
+      margin-bottom: var(--space-3);
+      line-height: 1.4;
+    }
+
+    .principle-desc {
+      font-size: var(--text-small);
+      color: var(--neutral-500);
+      line-height: 1.5;
+    }
+
+    /* ============================================
+       COLOR PALETTE
+       ============================================ */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      margin-bottom: var(--space-10);
+    }
+
+    .swatch {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      min-width: 140px;
+      flex: 1;
+    }
+
+    .swatch-color {
+      height: 80px;
+      display: flex;
+      align-items: flex-end;
+      padding: var(--space-3);
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .swatch-info {
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface-card);
+      border: 1px solid var(--neutral-200);
+      border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .swatch-name {
+      font-size: var(--text-caption);
+      font-weight: 500;
+      color: var(--neutral-700);
+    }
+
+    .swatch-token {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--neutral-400);
+    }
+
+    /* Neutral strip */
+    .neutral-strip {
+      display: flex;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: var(--space-10);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .neutral-block {
+      flex: 1;
+      height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: var(--space-2);
+    }
+
+    .neutral-block .swatch-hex {
+      font-size: 9px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    /* Surfaces demo */
+    .surface-demo {
+      background: var(--neutral-100);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      border: 1px solid var(--neutral-200);
+      margin-bottom: var(--space-6);
+    }
+
+    .surface-demo-label {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: var(--neutral-500);
+      margin-bottom: var(--space-4);
+    }
+
+    .surface-card-demo {
+      background: var(--surface-card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--neutral-200);
+    }
+
+    .surface-elevated-demo {
+      background: var(--color-primary-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+      margin-top: var(--space-4);
+    }
+
+    /* Semantic swatches */
+    .semantic-row {
+      display: flex;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-10);
+    }
+
+    .semantic-swatch {
+      flex: 1;
+      min-width: 120px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .semantic-color {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .semantic-label {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: white;
+      font-weight: 500;
+    }
+
+    .semantic-info {
+      padding: var(--space-3);
+      background: var(--surface-card);
+      border: 1px solid var(--neutral-200);
+      border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    /* ============================================
+       TYPOGRAPHY
+       ============================================ */
+    .type-specimen {
+      padding: var(--space-8) 0;
+      border-bottom: 1px solid var(--neutral-100);
+    }
+
+    .type-specimen:last-child {
+      border-bottom: none;
+    }
+
+    .specimen-display {
+      font-size: var(--text-display);
+      font-weight: 300;
+      color: var(--neutral-900);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .specimen-h1 {
+      font-size: var(--text-h1);
+      font-weight: 400;
+      color: var(--neutral-900);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .specimen-h2 {
+      font-size: var(--text-h2);
+      font-weight: 400;
+      color: var(--neutral-900);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .specimen-h3 {
+      font-size: var(--text-h3);
+      font-weight: 500;
+      color: var(--neutral-800);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .specimen-h4 {
+      font-size: var(--text-h4);
+      font-weight: 500;
+      color: var(--neutral-800);
+      line-height: 1.3;
+    }
+
+    .specimen-body {
+      font-size: var(--text-body);
+      font-weight: 400;
+      color: var(--neutral-700);
+      line-height: 1.6;
+    }
+
+    .specimen-small {
+      font-size: var(--text-small);
+      font-weight: 400;
+      color: var(--neutral-600);
+      line-height: 1.5;
+    }
+
+    .specimen-caption {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      font-weight: 400;
+      color: var(--neutral-500);
+      line-height: 1.4;
+    }
+
+    .type-meta {
+      margin-top: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--neutral-400);
+    }
+
+    /* ============================================
+       SPACING
+       ============================================ */
+    .spacing-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+      margin-bottom: var(--space-4);
+    }
+
+    .spacing-bar {
+      height: 24px;
+      background: var(--color-primary);
+      opacity: 0.2;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .spacing-meta {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: var(--neutral-500);
+      white-space: nowrap;
+    }
+
+    /* ============================================
+       SHAPE
+       ============================================ */
+    .shape-row {
+      display: flex;
+      gap: var(--space-6);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-10);
+    }
+
+    .shape-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .shape-demo {
+      width: 80px;
+      height: 56px;
+      background: var(--color-primary-subtle);
+      border: 1px solid var(--color-primary-light);
+    }
+
+    .shadow-row {
+      display: flex;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+    }
+
+    .shadow-card {
+      background: var(--surface-card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .shadow-label {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: var(--neutral-500);
+    }
+
+    .shadow-desc {
+      font-size: var(--text-small);
+      color: var(--neutral-600);
+    }
+
+    /* ============================================
+       MOTION
+       ============================================ */
+    .motion-tokens {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+
+    .motion-token {
+      background: var(--surface-card);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+    }
+
+    .motion-token-name {
+      font-family: var(--font-mono);
+      font-size: var(--text-small);
+      color: var(--color-primary);
+      margin-bottom: var(--space-2);
+    }
+
+    .motion-token-value {
+      font-size: var(--text-h4);
+      font-weight: 500;
+      color: var(--neutral-800);
+      margin-bottom: var(--space-1);
+    }
+
+    .motion-token-usage {
+      font-size: var(--text-caption);
+      color: var(--neutral-500);
+    }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    .site-footer {
+      padding: var(--space-12) 0;
+      border-top: 1px solid var(--neutral-200);
+    }
+
+    .footer-text {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: var(--neutral-400);
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 640px) {
+      .page {
+        padding: 0 var(--space-4);
+      }
+
+      .header-title {
+        font-size: var(--text-h1);
+      }
+
+      .swatch {
+        min-width: 100%;
+      }
+
+      .neutral-block .swatch-hex {
+        display: none;
+      }
+
+      .shadow-card {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ============================================
+         HEADER
+         ============================================ -->
+    <header class="site-header">
+      <div class="header-meta">Design System v1.0 &nbsp;·&nbsp; 2026-04-05</div>
+      <h1 class="header-title">Clean Shopper</h1>
+      <p class="header-direction">
+        Clean Shopper feels like a knowledgeable friend who did the research for you — calm, warm, and unhurried. The visual identity is grounded in restraint and quiet credibility. Earthy moss greens, warm off-white surfaces, generous whitespace, and crisp typography do the work. Nothing oversells. Nothing performs. The product steps back so the information can step forward.
+      </p>
+    </header>
+
+    <!-- ============================================
+         DESIGN PRINCIPLES
+         ============================================ -->
+    <section aria-labelledby="principles-heading">
+      <h2 id="principles-heading">Design Principles</h2>
+      <div class="principles-grid">
+        <div class="principle-card">
+          <div class="principle-name">01</div>
+          <div class="principle-statement">Restraint is the message.</div>
+          <p class="principle-desc">Credibility comes from what we don't do. Avoid decorative elements and urgency cues. Let information be the loudest thing on screen.</p>
+        </div>
+        <div class="principle-card">
+          <div class="principle-name">02</div>
+          <div class="principle-statement">Surface for scanning, depth on demand.</div>
+          <p class="principle-desc">Cards are quickly scannable. Ingredient detail and reasoning only appear when the user chooses to go deeper. Never front-load complexity.</p>
+        </div>
+        <div class="principle-card">
+          <div class="principle-name">03</div>
+          <div class="principle-statement">Warmth through tone, not decoration.</div>
+          <p class="principle-desc">Warmth comes from color temperature, type choice, and spacing rhythm — not illustration or ornament.</p>
+        </div>
+        <div class="principle-card">
+          <div class="principle-name">04</div>
+          <div class="principle-statement">Accessibility is not a checklist.</div>
+          <p class="principle-desc">WCAG AAA is the target, not the ceiling. Contrast, focus states, touch targets, and type sizing are first-class decisions.</p>
+        </div>
+        <div class="principle-card">
+          <div class="principle-name">05</div>
+          <div class="principle-statement">Motion earns its place.</div>
+          <p class="principle-desc">Every transition is crafted and purposeful. Smooth and polished, never expressive for its own sake.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         COLOR PALETTE
+         ============================================ -->
+    <section aria-labelledby="color-heading">
+      <h2 id="color-heading">Color Palette</h2>
+
+      <h3>Primary Colors</h3>
+      <div class="swatch-row">
+        <div class="swatch">
+          <div class="swatch-color" style="background: var(--color-primary);">
+            <span class="swatch-hex" style="color: white;">#4A7C59</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Moss</div>
+            <div class="swatch-token">--color-primary</div>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: var(--color-primary-light);">
+            <span class="swatch-hex" style="color: white;">#7BA892</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Sage</div>
+            <div class="swatch-token">--color-primary-light</div>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: var(--color-primary-dark);">
+            <span class="swatch-hex" style="color: white;">#2D5C3E</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Forest</div>
+            <div class="swatch-token">--color-primary-dark</div>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: var(--color-primary-subtle); border: 1px solid var(--neutral-200);">
+            <span class="swatch-hex" style="color: var(--neutral-700);">#EAF2EC</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Mist</div>
+            <div class="swatch-token">--color-primary-subtle</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Semantic Colors</h3>
+      <div class="semantic-row">
+        <div class="semantic-swatch">
+          <div class="semantic-color" style="background: var(--color-success);">
+            <span class="semantic-label">Clean</span>
+          </div>
+          <div class="semantic-info">
+            <div class="swatch-name" style="font-size: var(--text-caption);">Success / #4A7C59</div>
+            <div class="swatch-token">--color-success</div>
+          </div>
+        </div>
+        <div class="semantic-swatch">
+          <div class="semantic-color" style="background: var(--color-warning);">
+            <span class="semantic-label">Caution</span>
+          </div>
+          <div class="semantic-info">
+            <div class="swatch-name" style="font-size: var(--text-caption);">Warning / #B07D3A</div>
+            <div class="swatch-token">--color-warning</div>
+          </div>
+        </div>
+        <div class="semantic-swatch">
+          <div class="semantic-color" style="background: var(--color-error);">
+            <span class="semantic-label">Avoid</span>
+          </div>
+          <div class="semantic-info">
+            <div class="swatch-name" style="font-size: var(--text-caption);">Error / #A63D2F</div>
+            <div class="swatch-token">--color-error</div>
+          </div>
+        </div>
+        <div class="semantic-swatch">
+          <div class="semantic-color" style="background: var(--color-info);">
+            <span class="semantic-label">Info</span>
+          </div>
+          <div class="semantic-info">
+            <div class="swatch-name" style="font-size: var(--text-caption);">Info / #4A6FA5</div>
+            <div class="swatch-token">--color-info</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Neutral Scale</h3>
+      <div class="neutral-strip">
+        <div class="neutral-block" style="background: #FAFAF7;">
+          <span class="swatch-hex" style="color: var(--neutral-500);">50</span>
+        </div>
+        <div class="neutral-block" style="background: #F2F1EC;">
+          <span class="swatch-hex" style="color: var(--neutral-500);">100</span>
+        </div>
+        <div class="neutral-block" style="background: #E5E3DB;">
+          <span class="swatch-hex" style="color: var(--neutral-600);">200</span>
+        </div>
+        <div class="neutral-block" style="background: #CCC9BC;">
+          <span class="swatch-hex" style="color: var(--neutral-700);">300</span>
+        </div>
+        <div class="neutral-block" style="background: #B0AC9E;">
+          <span class="swatch-hex" style="color: var(--neutral-800);">400</span>
+        </div>
+        <div class="neutral-block" style="background: #8C8779;">
+          <span class="swatch-hex" style="color: white;">500</span>
+        </div>
+        <div class="neutral-block" style="background: #6B6659;">
+          <span class="swatch-hex" style="color: white;">600</span>
+        </div>
+        <div class="neutral-block" style="background: #4A4640;">
+          <span class="swatch-hex" style="color: white;">700</span>
+        </div>
+        <div class="neutral-block" style="background: #2E2B26;">
+          <span class="swatch-hex" style="color: white;">800</span>
+        </div>
+        <div class="neutral-block" style="background: #1A1814;">
+          <span class="swatch-hex" style="color: white;">900</span>
+        </div>
+      </div>
+
+      <h3>Surface Hierarchy</h3>
+      <div class="surface-demo">
+        <div class="surface-demo-label">Page background — #FAFAF7</div>
+        <div class="surface-card-demo">
+          <div class="surface-demo-label">Card / elevated — #FFFFFF</div>
+          <div class="surface-elevated-demo">
+            <div class="label" style="color: var(--color-primary-dark);">Selected state / tinted — #EAF2EC</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         TYPOGRAPHY
+         ============================================ -->
+    <section aria-labelledby="type-heading">
+      <h2 id="type-heading">Typography</h2>
+      <p class="section-intro">DM Sans — humanist geometric. Clean and modern with warmth in the letterforms. DM Mono for technical data.</p>
+
+      <div class="type-specimen">
+        <div class="specimen-display">Clean Shopper</div>
+        <div class="type-meta">display · 2.986rem · weight 300 · leading 1.1</div>
+      </div>
+
+      <div class="type-specimen">
+        <div class="specimen-h1">Research ingredients you can trust</div>
+        <div class="type-meta">h1 · 2.389rem · weight 400 · leading 1.15</div>
+      </div>
+
+      <div class="type-specimen">
+        <div class="specimen-h2">Your saved products</div>
+        <div class="type-meta">h2 · 1.953rem · weight 400 · leading 1.2</div>
+      </div>
+
+      <div class="type-specimen">
+        <div class="specimen-h3">Mrs. Meyer's Clean Day</div>
+        <div class="type-meta">h3 · 1.563rem · weight 500 · leading 1.25</div>
+      </div>
+
+      <div class="type-specimen">
+        <div class="specimen-h4">Ingredient assessment</div>
+        <div class="type-meta">h4 · 1.25rem · weight 500 · leading 1.3</div>
+      </div>
+
+      <div class="type-specimen">
+        <div class="specimen-body">This product scored well on EWG's Skin Deep database. The primary surfactant is a low-hazard plant-derived compound with no known environmental concerns.</div>
+        <div class="type-meta">body · 1rem · weight 400 · leading 1.6</div>
+      </div>
+
+      <div class="type-specimen">
+        <div class="specimen-small">Added to your library · Personal care · 3 ingredients flagged</div>
+        <div class="type-meta">small · 0.875rem · weight 400 · leading 1.5</div>
+      </div>
+
+      <div class="type-specimen">
+        <div class="specimen-caption">EWG score: 2 · Last updated Jan 2026 · Source: Skin Deep</div>
+        <div class="type-meta">caption (mono) · 0.75rem · weight 400 · leading 1.4</div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SPACING
+         ============================================ -->
+    <section aria-labelledby="spacing-heading">
+      <h2 id="spacing-heading">Spacing Scale</h2>
+      <p class="section-intro">Base unit: 4px. Generous and unhurried — whitespace communicates calm.</p>
+
+      <div style="margin-top: var(--space-8);">
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-1);"></div>
+          <span class="spacing-meta">--space-1 · 4px · icon padding, tight gaps</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-2);"></div>
+          <span class="spacing-meta">--space-2 · 8px · within-component gaps</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-3);"></div>
+          <span class="spacing-meta">--space-3 · 12px · compact padding</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-4);"></div>
+          <span class="spacing-meta">--space-4 · 16px · standard component padding</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-6);"></div>
+          <span class="spacing-meta">--space-6 · 24px · card padding, section gaps</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-8);"></div>
+          <span class="spacing-meta">--space-8 · 32px · between cards in a grid</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-10);"></div>
+          <span class="spacing-meta">--space-10 · 40px · between major UI sections</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-12);"></div>
+          <span class="spacing-meta">--space-12 · 48px · section top/bottom padding</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: var(--space-16);"></div>
+          <span class="spacing-meta">--space-16 · 64px · large separators, hero padding</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SHAPE
+         ============================================ -->
+    <section aria-labelledby="shape-heading">
+      <h2 id="shape-heading">Shape &amp; Borders</h2>
+
+      <h3>Border Radius</h3>
+      <div class="shape-row">
+        <div class="shape-block">
+          <div class="shape-demo" style="border-radius: var(--radius-sm);"></div>
+          <div class="label">--radius-sm · 6px<br>Badges, chips</div>
+        </div>
+        <div class="shape-block">
+          <div class="shape-demo" style="border-radius: var(--radius-md);"></div>
+          <div class="label">--radius-md · 10px<br>Buttons, inputs</div>
+        </div>
+        <div class="shape-block">
+          <div class="shape-demo" style="border-radius: var(--radius-lg);"></div>
+          <div class="label">--radius-lg · 16px<br>Cards, modals</div>
+        </div>
+        <div class="shape-block">
+          <div class="shape-demo" style="border-radius: var(--radius-full); width: 56px; height: 56px;"></div>
+          <div class="label">--radius-full<br>Pills, avatars</div>
+        </div>
+      </div>
+
+      <h3>Shadows</h3>
+      <div class="shadow-row">
+        <div class="shadow-card" style="box-shadow: var(--shadow-sm);">
+          <div class="shadow-label">--shadow-sm</div>
+          <div class="shadow-desc">Cards at rest</div>
+        </div>
+        <div class="shadow-card" style="box-shadow: var(--shadow-md);">
+          <div class="shadow-label">--shadow-md</div>
+          <div class="shadow-desc">Hovered cards, dropdowns</div>
+        </div>
+        <div class="shadow-card" style="box-shadow: var(--shadow-lg);">
+          <div class="shadow-label">--shadow-lg</div>
+          <div class="shadow-desc">Modals, popovers</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         MOTION
+         ============================================ -->
+    <section aria-labelledby="motion-heading">
+      <h2 id="motion-heading">Motion</h2>
+      <p class="section-intro">Smooth and polished — motion is crafted and purposeful. Never expressive for its own sake. Short durations, natural easing.</p>
+
+      <h3 style="margin-top: var(--space-8);">Duration</h3>
+      <div class="motion-tokens">
+        <div class="motion-token">
+          <div class="motion-token-name">--duration-fast</div>
+          <div class="motion-token-value">120ms</div>
+          <div class="motion-token-usage">Hover states, button presses</div>
+        </div>
+        <div class="motion-token">
+          <div class="motion-token-name">--duration-normal</div>
+          <div class="motion-token-value">200ms</div>
+          <div class="motion-token-usage">Cards expanding, panels sliding</div>
+        </div>
+        <div class="motion-token">
+          <div class="motion-token-name">--duration-slow</div>
+          <div class="motion-token-value">320ms</div>
+          <div class="motion-token-usage">Page transitions, modals entering</div>
+        </div>
+      </div>
+
+      <h3>Easing</h3>
+      <div class="motion-tokens">
+        <div class="motion-token">
+          <div class="motion-token-name">--ease-default</div>
+          <div class="motion-token-value" style="font-size: var(--text-small); font-family: var(--font-mono);">cubic-bezier(0.4, 0, 0.2, 1)</div>
+          <div class="motion-token-usage">General state changes</div>
+        </div>
+        <div class="motion-token">
+          <div class="motion-token-name">--ease-in</div>
+          <div class="motion-token-value" style="font-size: var(--text-small); font-family: var(--font-mono);">cubic-bezier(0.4, 0, 1, 1)</div>
+          <div class="motion-token-usage">Elements leaving the screen</div>
+        </div>
+        <div class="motion-token">
+          <div class="motion-token-name">--ease-out</div>
+          <div class="motion-token-value" style="font-size: var(--text-small); font-family: var(--font-mono);">cubic-bezier(0, 0, 0.2, 1)</div>
+          <div class="motion-token-usage">Elements entering the screen</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         FOOTER
+         ============================================ -->
+    <footer class="site-footer">
+      <p class="footer-text">Generated by /design-system-generator &nbsp;·&nbsp; Clean Shopper v1.0 &nbsp;·&nbsp; 2026-04-05</p>
+    </footer>
+
+  </div>
+</body>
+</html>
