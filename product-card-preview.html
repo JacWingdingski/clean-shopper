@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProductCard — Clean Shopper Component Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Design tokens ──────────────────────────────────────── */
+    :root {
+      --color-primary:        #4A7C59;
+      --color-primary-light:  #7BA892;
+      --color-primary-dark:   #2D5C3E;
+      --color-primary-subtle: #EAF2EC;
+
+      --color-success: #4A7C59;
+      --color-warning: #B07D3A;
+      --color-error:   #A63D2F;
+      --color-info:    #4A6FA5;
+
+      --neutral-50:  #FAFAF7;
+      --neutral-100: #F2F1EC;
+      --neutral-200: #E5E3DB;
+      --neutral-300: #CCC9BC;
+      --neutral-400: #B0AC9E;
+      --neutral-500: #8C8779;
+      --neutral-600: #6B6659;
+      --neutral-700: #4A4640;
+      --neutral-800: #2E2B26;
+      --neutral-900: #1A1814;
+
+      --surface-page:      #FAFAF7;
+      --surface-card:      #FFFFFF;
+      --surface-secondary: #F2F1EC;
+
+      --font-primary: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono:    'DM Mono', 'Courier New', Courier, monospace;
+
+      --text-display: 2.986rem;
+      --text-h1:      2.389rem;
+      --text-h2:      1.953rem;
+      --text-h3:      1.563rem;
+      --text-h4:      1.25rem;
+      --text-body:    1rem;
+      --text-small:   0.875rem;
+      --text-caption: 0.75rem;
+
+      --space-1:  4px;
+      --space-2:  8px;
+      --space-3:  12px;
+      --space-4:  16px;
+      --space-6:  24px;
+      --space-8:  32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+
+      --radius-sm:   6px;
+      --radius-md:   10px;
+      --radius-lg:   16px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 1px 3px rgba(26, 24, 20, 0.06), 0 1px 2px rgba(26, 24, 20, 0.04);
+      --shadow-md: 0 4px 12px rgba(26, 24, 20, 0.08), 0 2px 4px rgba(26, 24, 20, 0.04);
+      --shadow-lg: 0 12px 32px rgba(26, 24, 20, 0.12), 0 4px 8px rgba(26, 24, 20, 0.06);
+
+      --duration-fast:   120ms;
+      --duration-normal: 200ms;
+      --duration-slow:   320ms;
+      --ease-default:    cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-in:         cubic-bezier(0.4, 0, 1, 1);
+      --ease-out:        cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    /* ── Reset & base ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-primary);
+      background-color: var(--surface-page);
+      color: var(--neutral-700);
+      padding: var(--space-16) var(--space-12);
+    }
+
+    /* ── Page layout ────────────────────────────────────────── */
+    .page-header {
+      margin-bottom: var(--space-10);
+    }
+
+    .page-label {
+      font-size: var(--text-caption);
+      font-family: var(--font-mono);
+      color: var(--neutral-400);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-2);
+    }
+
+    .page-title {
+      font-size: var(--text-h2);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--neutral-800);
+    }
+
+    .section-label {
+      font-size: var(--text-caption);
+      font-family: var(--font-mono);
+      color: var(--neutral-400);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-6);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: var(--space-8);
+      max-width: 1200px;
+    }
+
+    /* ── ProductCard ────────────────────────────────────────── */
+    .product-card {
+      background-color: var(--surface-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--neutral-200);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      transition: box-shadow var(--duration-normal) var(--ease-default);
+      cursor: default;
+    }
+
+    .product-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Header row */
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .card-name {
+      font-size: var(--text-h3);
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--neutral-800);
+    }
+
+    /* Safety score badge */
+    .badge {
+      flex-shrink: 0;
+      font-size: var(--text-caption);
+      font-weight: 500;
+      line-height: 1.4;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-sm);
+    }
+
+    .badge--clean {
+      background-color: var(--color-primary-subtle);
+      color: var(--color-primary-dark);
+    }
+
+    .badge--caution {
+      background-color: #F7EFE4; /* warning at ~10% on white */
+      color: var(--color-warning);
+    }
+
+    .badge--avoid {
+      background-color: #F5E8E6; /* error at ~10% on white */
+      color: var(--color-error);
+    }
+
+    /* Category tag */
+    .category-tag {
+      align-self: flex-start;
+      font-size: var(--text-caption);
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--neutral-500);
+      background-color: var(--neutral-100);
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Description */
+    .card-description {
+      font-size: var(--text-small);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--neutral-600);
+    }
+
+    /* ── Token annotation (dev reference) ───────────────────── */
+    .annotation {
+      margin-top: var(--space-16);
+      padding-top: var(--space-8);
+      border-top: 1px solid var(--neutral-200);
+    }
+
+    .annotation-title {
+      font-size: var(--text-caption);
+      font-family: var(--font-mono);
+      color: var(--neutral-400);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-6);
+    }
+
+    .token-table {
+      width: 100%;
+      max-width: 720px;
+      border-collapse: collapse;
+      font-size: var(--text-caption);
+      font-family: var(--font-mono);
+      color: var(--neutral-600);
+    }
+
+    .token-table th {
+      text-align: left;
+      color: var(--neutral-400);
+      font-weight: 400;
+      padding: var(--space-2) var(--space-4) var(--space-2) 0;
+      border-bottom: 1px solid var(--neutral-200);
+    }
+
+    .token-table td {
+      padding: var(--space-2) var(--space-4) var(--space-2) 0;
+      border-bottom: 1px solid var(--neutral-100);
+      vertical-align: top;
+    }
+
+    .token-table td:first-child {
+      color: var(--neutral-800);
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <p class="page-label">Component Preview</p>
+    <h1 class="page-title">ProductCard</h1>
+  </header>
+
+  <p class="section-label">All three safety score states</p>
+
+  <div class="card-grid">
+
+    <!-- Clean -->
+    <article class="product-card">
+      <div class="card-header">
+        <h3 class="card-name">Cetaphil Gentle Skin Cleanser</h3>
+        <span class="badge badge--clean">Clean</span>
+      </div>
+      <span class="category-tag">Face Wash</span>
+      <p class="card-description">
+        A fragrance-free, non-comedogenic cleanser formulated for sensitive skin.
+        Low-hazard ingredients with no known endocrine disruptors.
+      </p>
+    </article>
+
+    <!-- Caution -->
+    <article class="product-card">
+      <div class="card-header">
+        <h3 class="card-name">Neutrogena Hydro Boost Gel Cream</h3>
+        <span class="badge badge--caution">Caution</span>
+      </div>
+      <span class="category-tag">Moisturiser</span>
+      <p class="card-description">
+        Contains hyaluronic acid and glycerin for hydration.
+        Two ingredients flagged for moderate concern — fragrance and phenoxyethanol.
+      </p>
+    </article>
+
+    <!-- Avoid -->
+    <article class="product-card">
+      <div class="card-header">
+        <h3 class="card-name">Old Spice High Endurance Body Wash</h3>
+        <span class="badge badge--avoid">Avoid</span>
+      </div>
+      <span class="category-tag">Body Wash</span>
+      <p class="card-description">
+        Multiple high-hazard ingredients detected including synthetic fragrance,
+        BHT, and PEG compounds. Not recommended for regular use.
+      </p>
+    </article>
+
+  </div>
+
+  <!-- Token reference table -->
+  <div class="annotation">
+    <p class="annotation-title">Token reference</p>
+    <table class="token-table">
+      <thead>
+        <tr>
+          <th>Element</th>
+          <th>Token</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Card background</td>
+          <td>--surface-card</td>
+          <td><span class="swatch" style="background:#FFFFFF;"></span>#FFFFFF</td>
+        </tr>
+        <tr>
+          <td>Card border</td>
+          <td>--neutral-200</td>
+          <td><span class="swatch" style="background:#E5E3DB;"></span>#E5E3DB</td>
+        </tr>
+        <tr>
+          <td>Card radius</td>
+          <td>--radius-lg</td>
+          <td>16px</td>
+        </tr>
+        <tr>
+          <td>Card shadow (rest)</td>
+          <td>--shadow-sm</td>
+          <td>0 1px 3px … / 0 1px 2px …</td>
+        </tr>
+        <tr>
+          <td>Card shadow (hover)</td>
+          <td>--shadow-md</td>
+          <td>0 4px 12px … / 0 2px 4px …</td>
+        </tr>
+        <tr>
+          <td>Product name</td>
+          <td>--text-h3 / --neutral-800</td>
+          <td>1.563rem / <span class="swatch" style="background:#2E2B26;"></span>#2E2B26</td>
+        </tr>
+        <tr>
+          <td>Badge (clean)</td>
+          <td>--color-primary-subtle / --color-primary-dark</td>
+          <td><span class="swatch" style="background:#EAF2EC;"></span>#EAF2EC / <span class="swatch" style="background:#2D5C3E;"></span>#2D5C3E</td>
+        </tr>
+        <tr>
+          <td>Badge (caution)</td>
+          <td>--color-warning (tinted bg)</td>
+          <td><span class="swatch" style="background:#F7EFE4;"></span>tint / <span class="swatch" style="background:#B07D3A;"></span>#B07D3A</td>
+        </tr>
+        <tr>
+          <td>Badge (avoid)</td>
+          <td>--color-error (tinted bg)</td>
+          <td><span class="swatch" style="background:#F5E8E6;"></span>tint / <span class="swatch" style="background:#A63D2F;"></span>#A63D2F</td>
+        </tr>
+        <tr>
+          <td>Category tag</td>
+          <td>--neutral-100 / --neutral-500</td>
+          <td><span class="swatch" style="background:#F2F1EC;"></span>#F2F1EC / <span class="swatch" style="background:#8C8779;"></span>#8C8779</td>
+        </tr>
+        <tr>
+          <td>Description text</td>
+          <td>--text-small / --neutral-600</td>
+          <td>0.875rem / <span class="swatch" style="background:#6B6659;"></span>#6B6659</td>
+        </tr>
+        <tr>
+          <td>Hover transition</td>
+          <td>--duration-normal / --ease-default</td>
+          <td>200ms / cubic-bezier(0.4, 0, 0.2, 1)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>
