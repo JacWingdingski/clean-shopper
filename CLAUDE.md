@@ -14,7 +14,8 @@ Single-user app. No authentication in V1. Local state plus Supabase for data per
 - Tailwind CSS -- styling
 
 ## Conventions
-- Components: PascalCase filenames, one component per file, lives in /src/components/
+- Components: PascalCase filenames, one component per file
+- File location: shared components reused across screens go in /src/components/. Files specific to one screen go in that screen's folder under /src/features/ (e.g. /src/features/browse/). Do not mix the two.
 - Utility functions: camelCase, lives in /src/lib/
 - API calls: all external API calls through /src/lib/api/, never inline in components
 - Styling: Tailwind only. No inline styles. No CSS modules.

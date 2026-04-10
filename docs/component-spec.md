@@ -41,23 +41,28 @@ All components use Tailwind theme classes only. No hardcoded hex values, pixel s
 | `onClick` | `() => void` | Yes | Handler for navigating to product detail |
 | `onSave` | `() => void` | No | Handler for saving to library (shown in search results) |
 | `isSaved` | `boolean` | No | Whether the product is already saved |
+| `imageUrl` | `string` | No | Product image URL. If omitted, no image area is rendered |
 
 **Anatomy:**
-- Outer container: white card surface, `rounded-lg`, `shadow-sm`, hover → `shadow-md`
-- Top area: product name (`text-h4`, `text-neutral-800`), brand (`text-small`, `text-neutral-500`)
+- Outer container: white card surface, `rounded-lg`, `shadow-sm`, hover → `shadow-md`, `overflow-hidden`, no padding (padding lives in card body)
+- Image area (if `imageUrl` provided): full-width, `h-40`, `object-cover`, above card body
+- Card body: `p-6`, flex column, `gap-3`
+- Product name: `text-h4`, `text-neutral-800`
+- Brand: `text-small`, `text-neutral-500`
 - Category label: `text-caption`, `text-neutral-400`
-- Bottom row: `AssessmentBadge` (left), save button (right, if `onSave` provided)
+- Bottom row: assessment badge (left), heart save button (right, if `onSave` provided)
 
 **States:**
 - Default: `shadow-sm`, `bg-surface-card`
 - Hover: `shadow-md`, slight lift (transition `duration-normal`)
-- Saved: save icon filled, `text-primary`
+- Saved: heart icon filled, `text-error` (red)
+- Unsaved: heart icon outline, `text-error` (red)
 - Loading: replaced by `LoadingState` skeleton at same dimensions
 
 **Tailwind classes (key):**
 ```
 bg-surface-card rounded-lg shadow-sm hover:shadow-md
-p-6 transition duration-normal
+overflow-hidden flex flex-col transition-shadow duration-normal
 ```
 
 ---
