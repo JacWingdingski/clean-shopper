@@ -8,16 +8,17 @@ All components use Tailwind theme classes only. No hardcoded hex values, pixel s
 ## Component Index
 
 1. [ProductCard](#1-productcard)
-2. [IngredientBadge](#2-ingredientbadge)
-3. [AssessmentBadge](#3-assessmentbadge)
-4. [SearchBar](#4-searchbar)
-5. [Button](#5-button)
-6. [PageLayout](#6-pagelayout)
-7. [SectionHeader](#7-sectionheader)
-8. [LoadingState](#8-loadingstate)
-9. [EmptyState](#9-emptystate)
-10. [Toast](#10-toast)
-11. [NavBar](#11-navbar)
+2. [ProductCarousel](#2-productcarousel)
+3. [IngredientBadge](#3-ingredientbadge)
+4. [AssessmentBadge](#4-assessmentbadge)
+5. [SearchBar](#5-searchbar)
+6. [Button](#6-button)
+7. [PageLayout](#7-pagelayout)
+8. [SectionHeader](#8-sectionheader)
+9. [LoadingState](#9-loadingstate)
+10. [EmptyState](#10-emptystate)
+11. [Toast](#11-toast)
+12. [NavBar](#12-navbar)
 
 ---
 
@@ -72,7 +73,43 @@ overflow-hidden flex flex-col h-full transition-shadow duration-normal
 
 ---
 
-## 2. IngredientBadge
+## 2. ProductCarousel
+
+**File:** `src/components/ProductCarousel.tsx`
+
+**What it does:** Displays a horizontal scrollable row of `ProductCard` components for a single category. Includes left/right scroll buttons and smooth snap scrolling.
+
+**Used in:**
+- Browse page (one carousel per category)
+
+**Props:**
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Category name shown as section header |
+| `products` | `Product[]` | Yes | Array of products to display |
+| `saved` | `Set<string>` | Yes | Set of saved product IDs — passed down from parent state |
+| `onSave` | `(id: string) => void` | Yes | Toggle handler — passed down from parent |
+
+**Anatomy:**
+- Section header: `text-h3 font-medium text-neutral-800`, flex row with scroll buttons right-aligned
+- Scroll buttons: `w-9 h-9`, `rounded-full`, `border border-neutral-200`, disabled when at track boundary
+- Scroll track: `flex items-stretch overflow-x-auto gap-4 snap-x snap-mandatory`, no visible scrollbar
+- Each item: `<li>` with `w-64 shrink-0 flex snap-start` — card fills it via `h-full w-full`
+
+**Rules:**
+- Gap between cards is always `gap-4` (16px token). Do not change this value.
+- Card width is always `w-64` (256px) — set on `<li>`, not on `ProductCard`.
+- Card height is determined by the tallest card in the row via `items-stretch` — do not set a fixed height on `<li>`.
+- Scroll offset is derived from the DOM gap at runtime — no hardcoded pixel values.
+
+**Tailwind classes (key):**
+```
+flex items-stretch overflow-x-auto gap-4 snap-x snap-mandatory
+```
+
+---
+
+## 3. IngredientBadge
 
 **File:** `src/components/IngredientBadge.tsx`
 
@@ -413,4 +450,75 @@ None — NavBar manages its own active state via the current route.
 
 **Notes:**
 - No mobile hamburger menu in V1 — mobile uses the same inline nav, links compress to shorter labels if needed
-- No user account UI — V1 is single-user, no auth
+- Auth is now supported. Logo is `text-primary`. Right slot shows "Sign in" button (signed out) or "My account" dropdown (signed in) with "My favourites" and "Log out" options.
+
+---
+
+## 13. SignInPage
+
+**File:** `src/features/auth/SignInPage.tsx`
+
+**What it does:** Email + password sign-in form using Supabase Auth. Includes a link to sign up and an optional back link to the product page.
+
+**Props:**
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `onNavigateToSignUp` | `() => void` | Yes | Navigate to sign-up page |
+| `onSignIn` | `() => void` | No | Called on successful sign-in |
+| `onBack` | `() => void` | No | Navigate back to product page |
+
+**Anatomy:**
+- Centred card: `max-w-md`, `bg-surface-card`, `rounded-lg`, `shadow-sm`, `p-8`
+- Back link above card with arrow icon
+- Heading: `text-h3 font-medium text-neutral-800`
+- Inputs: `border border-neutral-200 rounded-md`, focus → `ring-2 ring-primary`
+- Error: `text-small text-error`
+- Submit: `Button` primary lg, full width
+- Sign up link: `text-small text-neutral-500`, link is `text-primary`
+
+---
+
+## 14. SignUpPage
+
+**File:** `src/features/auth/SignUpPage.tsx`
+
+**What it does:** Email + password account creation form using Supabase Auth. Shows a confirmation message on success.
+
+**Props:**
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `onNavigateToSignIn` | `() => void` | Yes | Navigate to sign-in page |
+| `onBack` | `() => void` | No | Navigate back to product page |
+
+**Anatomy:** Same card structure as `SignInPage`. On success, replaces form with a `bg-primary-subtle` confirmation banner.
+
+---
+
+## 15. FavouritesPage
+
+**File:** `src/features/favourites/FavouritesPage.tsx`
+
+**What it does:** Displays all products the user has saved (hearted). Shows an `EmptyState` if nothing is saved yet.
+
+**Props:**
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `User \| null` | Yes | Current auth user |
+| `saved` | `Set<string>` | Yes | Set of saved product IDs |
+| `onSave` | `(id: string) => void` | Yes | Toggle save handler |
+| `onBack` | `() => void` | Yes | Navigate back to search page |
+| `onSignOut` | `() => void` | Yes | Sign out handler |
+| `onFavouritesClick` | `() => void` | Yes | Re-navigate to favourites (from dropdown) |
+
+**Anatomy:** Same top bar pattern as `SearchPage`. Products in a responsive grid `grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4`.
+
+---
+
+## Session Persistence
+
+**Behaviour:**
+- Sessions persist across page reloads via Supabase localStorage
+- Activity is tracked on `mousedown`, `keydown`, `scroll`, `touchstart`
+- If 24 hours pass with no activity, user is silently signed out on next app load
+- Manual sign-out clears the activity timestamp from localStorage
+- Activity key: `cs_last_activity`
