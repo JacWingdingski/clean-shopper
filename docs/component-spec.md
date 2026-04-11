@@ -45,7 +45,7 @@ All components use Tailwind theme classes only. No hardcoded hex values, pixel s
 
 **Anatomy:**
 - Outer container: white card surface, `rounded-lg`, `shadow-sm`, hover → `shadow-md`, `overflow-hidden`, no padding (padding lives in card body)
-- Image area (if `imageUrl` provided): full-width, `h-40`, `object-cover`, above card body
+- Image area: always rendered, full-width (`w-full`), fixed height (`h-40`), `shrink-0` so it never collapses, `object-cover` on real images, outline SVG placeholder when no `imageUrl`
 - Card body: `p-6`, flex column, `gap-3`
 - Product name: `text-h4`, `text-neutral-800`
 - Brand: `text-small`, `text-neutral-500`
@@ -62,8 +62,13 @@ All components use Tailwind theme classes only. No hardcoded hex values, pixel s
 **Tailwind classes (key):**
 ```
 bg-surface-card rounded-lg shadow-sm hover:shadow-md
-overflow-hidden flex flex-col transition-shadow duration-normal
+overflow-hidden flex flex-col h-full transition-shadow duration-normal
 ```
+
+**Rules:**
+- Always use `h-full w-full` so the card fills its container. The parent `<li>` or grid cell controls width; height is determined by the tallest card in the row via flexbox stretch.
+- The badge row uses `mt-auto` to push to the bottom — shorter cards get empty space above the badge, keeping all cards the same height.
+- Image area is always `w-full h-40 shrink-0` — never resize or override this in any context.
 
 ---
 

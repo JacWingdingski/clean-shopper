@@ -44,14 +44,22 @@ export default function ProductCard({
   return (
     <article
       onClick={onClick}
-      className="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col transition-shadow duration-normal ease-default hover:shadow-md cursor-pointer overflow-hidden"
+      className="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col w-full h-full transition-shadow duration-normal ease-default hover:shadow-md cursor-pointer overflow-hidden"
     >
-      {/* Product image */}
-      {imageUrl && (
-        <div className="w-full h-40 bg-neutral-100 overflow-hidden">
+      {/* Product image or placeholder */}
+      <div className="w-full h-40 shrink-0 bg-neutral-100 overflow-hidden flex items-center justify-center">
+        {imageUrl ? (
           <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
-        </div>
-      )}
+        ) : (
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-16 h-16 text-neutral-300">
+            <rect x="24" y="12" width="32" height="52" rx="4" stroke="currentColor" strokeWidth="2"/>
+            <rect x="30" y="8" width="20" height="8" rx="2" stroke="currentColor" strokeWidth="2"/>
+            <line x1="30" y1="28" x2="50" y2="28" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="30" y1="36" x2="46" y2="36" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="30" y1="44" x2="42" y2="44" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+          </svg>
+        )}
+      </div>
 
       {/* Card body */}
       <div className="p-6 flex flex-col gap-3 flex-1">
