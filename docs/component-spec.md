@@ -67,9 +67,11 @@ overflow-hidden flex flex-col h-full transition-shadow duration-normal
 ```
 
 **Rules:**
-- Always use `h-full w-full` so the card fills its container. The parent `<li>` or grid cell controls width; height is determined by the tallest card in the row via flexbox stretch.
-- The badge row uses `mt-auto` to push to the bottom — shorter cards get empty space above the badge, keeping all cards the same height.
+- Card width is always `w-card` (256px), defined as a token in `tailwind.config.js`. Never override with a different width.
+- Card always uses `shrink-0` so it never compresses in flex or carousel contexts.
+- Height is determined by content — all cards in a row match the tallest via flexbox or equal content. The badge row uses `mt-auto` to push to the bottom, filling any gap.
 - Image area is always `w-full h-40 shrink-0` — never resize or override this in any context.
+- In grids, use `flex flex-wrap gap-4` so cards wrap at natural `w-card` width. Do not use column-count grids that would stretch cards.
 
 ---
 

@@ -77,6 +77,9 @@ module.exports = {
       maxWidth: {
         content: '1200px',
       },
+      width: {
+        card: '256px',
+      },
       screens: {
         sm: '640px',
         md: '768px',

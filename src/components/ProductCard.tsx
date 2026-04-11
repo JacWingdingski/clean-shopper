@@ -44,7 +44,7 @@ export default function ProductCard({
   return (
     <article
       onClick={onClick}
-      className="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col w-full h-full transition-shadow duration-normal ease-default hover:shadow-md cursor-pointer overflow-hidden"
+      className="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col w-card shrink-0 transition-shadow duration-normal ease-default hover:shadow-md cursor-pointer overflow-hidden"
     >
       {/* Product image or placeholder */}
       <div className="w-full h-40 shrink-0 bg-neutral-100 overflow-hidden flex items-center justify-center">

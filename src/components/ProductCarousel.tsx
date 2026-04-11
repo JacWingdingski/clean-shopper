@@ -88,7 +88,7 @@ export default function ProductCarousel({ title, products, saved, onSave }: Prod
         style={{ scrollbarWidth: 'none' }}
       >
         {products.map((product) => (
-          <li key={product.id} className="list-none shrink-0 w-64 snap-start flex">
+          <li key={product.id} className="list-none shrink-0 w-card snap-start flex">
             <ProductCard
               name={product.name}
               brand={product.brand}

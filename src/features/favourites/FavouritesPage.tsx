@@ -114,9 +114,9 @@ export default function FavouritesPage({ user, saved, onSave, onBack, onSignOut,
           </div>
 
           {loading && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="flex flex-wrap gap-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-64 bg-neutral-100 rounded-lg animate-pulse" />
+                <div key={i} className="w-card h-64 shrink-0 bg-neutral-100 rounded-lg animate-pulse" />
               ))}
             </div>
           )}
@@ -129,7 +129,7 @@ export default function FavouritesPage({ user, saved, onSave, onBack, onSignOut,
           )}
 
           {!loading && favourites.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="flex flex-wrap gap-4">
               {favourites.map((product) => (
                 <ProductCard
                   key={product.id}

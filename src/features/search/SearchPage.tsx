@@ -177,9 +177,9 @@ export default function SearchPage({ user, saved, onSave, onSignInClick, onSignO
 
           {/* Search loading */}
           {searching && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="flex flex-wrap gap-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-64 bg-neutral-100 rounded-lg animate-pulse" />
+                <div key={i} className="w-card h-64 shrink-0 bg-neutral-100 rounded-lg animate-pulse" />
               ))}
             </div>
           )}
@@ -191,7 +191,7 @@ export default function SearchPage({ user, saved, onSave, onSignInClick, onSignO
                 {results.length} result{results.length !== 1 ? 's' : ''} for{' '}
                 <span className="font-medium text-neutral-700">"{query}"</span>
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="flex flex-wrap gap-4">
                 {results.map((product) => (
                   <ProductCard
                     key={product.id}
