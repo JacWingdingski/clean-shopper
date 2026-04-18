@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Optimizer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8f7f4;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 0 0 64px 0;
+    }
+
+    /* Header */
+    header {
+      background: white;
+      border-bottom: 1px solid #e2e0db;
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .header-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .header-text p {
+      font-size: 13px;
+      color: #6b6860;
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:active { opacity: 0.7; }
+    .btn-primary {
+      background: #1a1a1a;
+      color: white;
+    }
+    .btn-outline {
+      background: white;
+      color: #1a1a1a;
+      border: 1px solid #e2e0db;
+    }
+    .btn-lg {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    /* Main layout */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* Section labels */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b6860;
+      margin-bottom: 10px;
+    }
+
+    /* Input section */
+    .input-section {}
+    .input-section textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 14px 16px;
+      border: 1px solid #e2e0db;
+      border-radius: 8px;
+      background: #fafaf9;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1a1a1a;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-section textarea:focus {
+      border-color: #1a1a1a;
+    }
+    .input-section textarea::placeholder {
+      color: #b0ada6;
+    }
+    .input-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Analysis section */
+    .analysis-section { display: none; }
+    .analysis-section.visible { display: block; }
+
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Card */
+    .card {
+      background: white;
+      border: 1px solid #e2e0db;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s;
+    }
+    .card-header:hover { background: #fafaf9; }
+
+    .rating-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-strong { background: #16a34a; }
+    .dot-needs-work { background: #d97706; }
+    .dot-critical { background: #dc2626; }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .rating-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      letter-spacing: 0.04em;
+    }
+    .badge-strong {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .badge-needs-work {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge-critical {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .chevron {
+      font-size: 11px;
+      color: #9ca3af;
+      transition: transform 0.2s;
+      margin-left: 4px;
+    }
+    .card.expanded .chevron { transform: rotate(180deg); }
+
+    .card-body {
+      display: none;
+      padding: 0 16px 16px 38px;
+      border-top: 1px solid #f3f2ef;
+    }
+    .card.expanded .card-body { display: block; }
+
+    .diagnosis {
+      font-size: 13px;
+      color: #3d3c3a;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+    .fix-suggestion {
+      font-size: 13px;
+      color: #3d3c3a;
+      line-height: 1.5;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #fafaf9;
+      border-radius: 6px;
+      border-left: 3px solid #e2e0db;
+    }
+    .fix-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b6860;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+    .evidence-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      padding: 2px 8px;
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 99px;
+      border: 1px solid #fde68a;
+    }
+
+    /* Revised prompt section */
+    .revised-section { display: none; }
+    .revised-section.visible { display: block; }
+
+    .revised-box {
+      background: white;
+      border: 1px solid #e2e0db;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .revised-box-header {
+      padding: 12px 16px;
+      background: #fafaf9;
+      border-bottom: 1px solid #e2e0db;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .revised-box-header span {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b6860;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .copy-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      background: white;
+      border: 1px solid #e2e0db;
+      color: #1a1a1a;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .copy-btn:hover { background: #f3f2ef; }
+
+    #revised-prompt-text {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px 16px;
+      background: #fafaf9;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1a1a1a;
+      border: none;
+      resize: vertical;
+      outline: none;
+    }
+
+    .changelog {
+      margin-top: 16px;
+    }
+    .changelog-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b6860;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .changelog ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .changelog ul li {
+      font-size: 13px;
+      color: #3d3c3a;
+      line-height: 1.5;
+      padding-left: 16px;
+      position: relative;
+    }
+    .changelog ul li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #9ca3af;
+    }
+
+    /* Empty state */
+    .empty-prompt-msg {
+      font-size: 13px;
+      color: #b0ada6;
+      font-style: italic;
+      text-align: center;
+      padding: 24px 0;
+    }
+
+    /* Score summary bar */
+    .score-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .score-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .score-pill.strong { background: #dcfce7; color: #15803d; }
+    .score-pill.needs-work { background: #fef3c7; color: #92400e; }
+    .score-pill.critical { background: #fee2e2; color: #991b1b; }
+
+    /* Divider */
+    hr {
+      border: none;
+      border-top: 1px solid #e2e0db;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px 0 24px;
+      display: flex;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-text">
+      <h1>Prompt Optimizer</h1>
+      <p>Analyze and improve your prompts with heuristic checks — no AI, no API.</p>
+    </div>
+    <button class="btn btn-outline" onclick="downloadPage()">&#8595; Download</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Input Section -->
+  <section class="input-section">
+    <div class="section-label">Your Prompt</div>
+    <textarea id="prompt-input" placeholder="Paste your prompt here..."></textarea>
+    <div class="input-actions">
+      <button class="btn btn-outline" onclick="clearAll()">Clear</button>
+      <button class="btn btn-primary btn-lg" onclick="analyze()">Analyze</button>
+    </div>
+  </section>
+
+  <!-- Analysis Section -->
+  <section class="analysis-section" id="analysis-section">
+    <div class="section-label">Analysis</div>
+    <div class="score-bar" id="score-bar"></div>
+    <div class="cards-grid" id="cards-grid"></div>
+  </section>
+
+  <!-- Revised Prompt Section -->
+  <section class="revised-section" id="revised-section">
+    <div class="section-label">Revised Prompt</div>
+    <div class="revised-box">
+      <div class="revised-box-header">
+        <span>Revised</span>
+        <button class="copy-btn" onclick="copyRevised()">Copy</button>
+      </div>
+      <textarea id="revised-prompt-text" readonly></textarea>
+    </div>
+    <div class="changelog" id="changelog"></div>
+  </section>
+
+</main>
+
+<script>
+// ─── Utilities ───────────────────────────────────────────────────────────────
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function wordBoundaryMatch(text, term) {
+  // Match term with word boundaries (case-insensitive)
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('(?<![\\w])' + escaped + '(?![\\w])', 'gi');
+  return (text.match(re) || []);
+}
+
+function findAllMatches(text, terms) {
+  const found = [];
+  for (const term of terms) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(?<![\\w])' + escaped + '(?![\\w])', 'gi');
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      found.push({ term, match: m[0], index: m.index });
+    }
+  }
+  return found;
+}
+
+function uniqueTerms(matches) {
+  const seen = new Set();
+  return matches.filter(m => {
+    const k = m.term.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+// ─── Dimension Analyzers ─────────────────────────────────────────────────────
+
+const CLARITY_FLAGS = [
+  "good","better","best","appropriate","simple","clean","nice",
+  "proper","correct","reasonable","suitable","improved","optimal"
+];
+
+function analyzeClarity(text) {
+  const matches = findAllMatches(text, CLARITY_FLAGS);
+  const unique = uniqueTerms(matches);
+  const count = unique.length;
+
+  let rating, diagnosis, fix;
+  if (count >= 2) {
+    rating = 'critical';
+    diagnosis = `Found ${count} ambiguous qualifiers. These leave too much to interpretation and produce inconsistent outputs.`;
+    fix = 'Replace each qualifier with a measurable or concrete description. E.g. "good" → "under 50 lines" or "clean" → "no unused imports".';
+  } else if (count === 1) {
+    rating = 'needs-work';
+    diagnosis = `Found 1 ambiguous qualifier. Vague language reduces output consistency.`;
+    fix = 'Specify exactly what you mean. What would "good" look like if you measured it?';
+  } else {
+    rating = 'strong';
+    diagnosis = 'No ambiguous qualifiers detected. Instructions are concrete and measurable.';
+    fix = null;
+  }
+
+  return { rating, diagnosis, fix, evidence: unique };
+}
+
+const CONTEXT_FILE_RE = /\b(src\/|\.tsx|\.ts|\.js|\/components\/|\/lib\/)\S*/gi;
+const CONTEXT_FRAMEWORKS = ["React","Tailwind","Supabase","Next.js","Vue","Angular"];
+const CONTEXT_CODE_REFS = ["component","function","file","page","route"];
+
+function analyzeContext(text) {
+  const signals = [];
+
+  // File path patterns
+  let m;
+  const re = /\b(src\/|\.tsx|\.ts|\.js|\/components\/|\/lib\/)\S*/gi;
+  while ((m = re.exec(text)) !== null) {
+    signals.push(m[0]);
+  }
+
+  // Frameworks
+  for (const fw of CONTEXT_FRAMEWORKS) {
+    const escaped = fw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const r = new RegExp('(?<![\\w])' + escaped + '(?![\\w])', 'gi');
+    if (r.test(text)) signals.push(fw);
+  }
+
+  // Code refs
+  for (const ref of CONTEXT_CODE_REFS) {
+    const escaped = ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const r = new RegExp('(?<![\\w])' + escaped + '(?![\\w])', 'gi');
+    if (r.test(text)) signals.push(ref);
+  }
+
+  const uniqueSignals = [...new Set(signals.map(s => s.toLowerCase()))].map(s => ({ term: s }));
+  const count = uniqueSignals.length;
+
+  let rating, diagnosis, fix;
+  if (count === 0) {
+    rating = 'critical';
+    diagnosis = 'No codebase context detected. The model has no frame of reference for where this change lives.';
+    fix = 'Add file paths, framework names, or code references. E.g. "In src/components/ProductCard.tsx" or "This is a React + Tailwind project."';
+  } else if (count <= 2) {
+    rating = 'needs-work';
+    diagnosis = `Only ${count} context signal(s) detected. More specificity helps the model target the right code.`;
+    fix = 'Add more context: file path, component name, framework, and the codebase conventions in use.';
+  } else {
+    rating = 'strong';
+    diagnosis = `${count} context signals detected. The model has a clear frame of reference.`;
+    fix = null;
+  }
+
+  return { rating, diagnosis, fix, evidence: uniqueSignals };
+}
+
+const SCOPE_BOUNDED = ["add","fix","create","build","write","remove","rename","move","delete","update"];
+const SCOPE_OPEN = ["improve","refactor","enhance","optimize","clean up","rework","restructure","revise","polish"];
+
+function analyzeScope(text) {
+  const lc = text.toLowerCase();
+  const boundedMatches = findAllMatches(lc, SCOPE_BOUNDED);
+  const openMatches = findAllMatches(lc, SCOPE_OPEN);
+  const hasBounded = boundedMatches.length > 0;
+  const hasOpen = openMatches.length > 0;
+
+  let rating, diagnosis, fix;
+  if (hasOpen && !hasBounded) {
+    rating = 'critical';
+    diagnosis = 'Only open-ended verbs found. No bounded action verb anchors the scope. The task could expand without limit.';
+    fix = 'Replace or accompany open-ended verbs with bounded verbs. E.g. "refactor" → "move these three functions to /lib/utils.ts".';
+  } else if (hasOpen) {
+    rating = 'needs-work';
+    diagnosis = 'Open-ended verbs detected alongside bounded verbs. Scope may still drift.';
+    fix = 'Consider removing open-ended verbs or scoping them tightly. Define what "done" looks like.';
+  } else {
+    rating = 'strong';
+    diagnosis = 'Only bounded action verbs found. Scope is clearly defined.';
+    fix = null;
+  }
+
+  const allMatches = uniqueTerms([...openMatches, ...boundedMatches]);
+  return { rating, diagnosis, fix, evidence: allMatches };
+}
+
+const ROLE_PHRASES = ["you are","act as","your role","as a","you're a"];
+
+function analyzeRole(text) {
+  const lc = text.toLowerCase();
+  const matches = findAllMatches(lc, ROLE_PHRASES);
+  const unique = uniqueTerms(matches);
+
+  let rating, diagnosis, fix;
+  if (unique.length === 0) {
+    rating = 'needs-work';
+    diagnosis = 'No role or persona assigned. Roles help the model apply the right expertise and tone.';
+    fix = 'Prepend a role. E.g. "You are a senior frontend engineer working in an existing React codebase."';
+  } else {
+    rating = 'strong';
+    diagnosis = 'Role or persona detected. The model has a clear frame of expertise.';
+    fix = null;
+  }
+
+  return { rating, diagnosis, fix, evidence: unique };
+}
+
+const CONSTRAINT_PHRASES = ["do not","don't","avoid","never","only use","must not","should not"];
+const TASK_PHRASES_SEQ = ["add","create","build","fix","update","write","make"];
+
+function analyzeSequencing(text) {
+  const lc = text.toLowerCase();
+
+  let constraintIdx = Infinity;
+  let constraintTerm = null;
+  for (const phrase of CONSTRAINT_PHRASES) {
+    const idx = lc.indexOf(phrase);
+    if (idx !== -1 && idx < constraintIdx) {
+      constraintIdx = idx;
+      constraintTerm = phrase;
+    }
+  }
+
+  let taskIdx = Infinity;
+  let taskTerm = null;
+  for (const phrase of TASK_PHRASES_SEQ) {
+    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const r = new RegExp('(?<![\\w])' + escaped + '(?![\\w])', 'i');
+    const m = r.exec(lc);
+    if (m && m.index < taskIdx) {
+      taskIdx = m.index;
+      taskTerm = phrase;
+    }
+  }
+
+  const evidence = [];
+  if (constraintTerm) evidence.push({ term: constraintTerm });
+  if (taskTerm && taskTerm !== constraintTerm) evidence.push({ term: taskTerm });
+
+  let rating, diagnosis, fix;
+  if (constraintIdx === Infinity) {
+    rating = 'needs-work';
+    diagnosis = 'No constraint phrases detected. Without guardrails, the model may take unintended actions.';
+    fix = 'Add constraints before the main task. E.g. "Do not modify existing tests. Add a new component in /src/components/."';
+  } else if (constraintIdx > taskIdx) {
+    rating = 'needs-work';
+    diagnosis = 'Constraints appear after the main task instruction. Models process prompts top-to-bottom — late constraints are less reliable.';
+    fix = 'Move constraint sentences (do not, avoid, never) to before the task instruction.';
+  } else {
+    rating = 'strong';
+    diagnosis = 'Constraints appear before the main task. Good sequencing helps the model stay within bounds.';
+    fix = null;
+  }
+
+  return { rating, diagnosis, fix, evidence };
+}
+
+const PRONOUN_TERMS = [" it "," this "," that "," they "," them "," its "];
+const VAGUE_REFS = ["the component","the file","the page","the function"];
+
+function analyzeReferences(text) {
+  const padded = ' ' + text + ' ';
+  const lc = padded.toLowerCase();
+  const found = [];
+
+  for (const term of PRONOUN_TERMS) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escaped, 'gi');
+    let m;
+    while ((m = re.exec(lc)) !== null) {
+      found.push({ term: term.trim() });
+    }
+  }
+
+  for (const ref of VAGUE_REFS) {
+    const escaped = ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escaped, 'gi');
+    if (re.test(lc)) {
+      found.push({ term: ref });
+    }
+  }
+
+  const unique = uniqueTerms(found);
+  const count = unique.length;
+
+  let rating, diagnosis, fix;
+  if (count >= 2) {
+    rating = 'critical';
+    diagnosis = `${count} unresolved references detected. The model may guess wrong about what these refer to.`;
+    fix = 'Replace pronouns and vague references with specific names. E.g. "it" → "ProductCard.tsx", "the component" → "the SearchBar component".';
+  } else if (count === 1) {
+    rating = 'needs-work';
+    diagnosis = '1 potentially unresolved reference detected. Ambiguous references reduce precision.';
+    fix = 'Clarify what the reference points to by naming the specific file, component, or variable.';
+  } else {
+    rating = 'strong';
+    diagnosis = 'No unresolved references detected. All references appear specific.';
+    fix = null;
+  }
+
+  return { rating, diagnosis, fix, evidence: unique };
+}
+
+const FILLER_PHRASES = [
+  "please","can you","could you","make sure to","feel free to","just",
+  "simply","basically","I want you to","I need you to","go ahead and",
+  "as needed","as appropriate","if necessary","when needed"
+];
+
+function analyzeTokens(text) {
+  const lc = text.toLowerCase();
+  const matches = findAllMatches(lc, FILLER_PHRASES);
+  const unique = uniqueTerms(matches);
+  const count = unique.length;
+
+  let rating, diagnosis, fix;
+  if (count >= 2) {
+    rating = 'critical';
+    diagnosis = `${count} filler phrases detected. These consume tokens without adding meaning and dilute instruction weight.`;
+    fix = 'Remove filler phrases. Start instructions directly with the action verb. "Please add..." → "Add..."';
+  } else if (count === 1) {
+    rating = 'needs-work';
+    diagnosis = '1 filler phrase detected. Minor waste, but cleaner prompts yield tighter outputs.';
+    fix = 'Remove the filler phrase and start the instruction directly.';
+  } else {
+    rating = 'strong';
+    diagnosis = 'No filler phrases detected. Instructions are direct and token-efficient.';
+    fix = null;
+  }
+
+  return { rating, diagnosis, fix, evidence: unique };
+}
+
+// ─── Rating helpers ───────────────────────────────────────────────────────────
+
+const DIMENSION_NAMES = [
+  'Clarity',
+  'Context',
+  'Scope',
+  'Role & Persona',
+  'Instruction Sequencing',
+  'Unresolved References',
+  'Token Efficiency'
+];
+
+function ratingLabel(r) {
+  if (r === 'strong') return 'Strong';
+  if (r === 'needs-work') return 'Needs Work';
+  return 'Critical';
+}
+
+function ratingDotClass(r) {
+  if (r === 'strong') return 'dot-strong';
+  if (r === 'needs-work') return 'dot-needs-work';
+  return 'dot-critical';
+}
+
+function ratingBadgeClass(r) {
+  if (r === 'strong') return 'badge-strong';
+  if (r === 'needs-work') return 'badge-needs-work';
+  return 'badge-critical';
+}
+
+// ─── Revised Prompt Generator ────────────────────────────────────────────────
+
+function generateRevised(text, results) {
+  let revised = text;
+  const changes = [];
+
+  // 1. Strip filler phrases (Token Efficiency)
+  const fillerResult = results[6];
+  if (fillerResult.evidence && fillerResult.evidence.length > 0) {
+    const stripped = [];
+    for (const ev of fillerResult.evidence) {
+      const term = ev.term;
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Try to strip with surrounding space cleanup
+      const re = new RegExp('\\s*' + escaped + '\\s*', 'gi');
+      const before = revised;
+      revised = revised.replace(re, (match, offset) => {
+        // Preserve one space if removing from middle
+        return ' ';
+      });
+      // Clean up double spaces
+      revised = revised.replace(/  +/g, ' ').trim();
+      if (revised !== before) stripped.push(term);
+    }
+    if (stripped.length > 0) {
+      changes.push(`Removed filler phrase${stripped.length > 1 ? 's' : ''} (${stripped.map(s => '"' + s + '"').join(', ')}) — these add tokens without adding meaning.`);
+    }
+  }
+
+  // 2. Prepend role if Role & Persona rated Needs Work
+  const roleResult = results[3];
+  if (roleResult.rating === 'needs-work') {
+    const prefix = 'You are a senior frontend engineer working in an existing React codebase. ';
+    revised = prefix + revised;
+    changes.push('Prepended a role persona ("You are a senior frontend engineer...") — role context improves expertise and tone alignment.');
+  }
+
+  // 3. Reorder constraints before task
+  const seqResult = results[4];
+  if (seqResult.rating === 'needs-work') {
+    // Split into sentences and try to move constraint sentences before task sentences
+    const sentences = revised.match(/[^.!?]+[.!?]*/g) || [revised];
+    const constraintSents = [];
+    const otherSents = [];
+
+    for (const s of sentences) {
+      const lc = s.toLowerCase();
+      const isConstraint = CONSTRAINT_PHRASES.some(p => lc.includes(p));
+      if (isConstraint) constraintSents.push(s);
+      else otherSents.push(s);
+    }
+
+    if (constraintSents.length > 0 && otherSents.length > 0) {
+      // Find first task sentence index
+      let firstTaskIdx = otherSents.length;
+      for (let i = 0; i < otherSents.length; i++) {
+        const lc = otherSents[i].toLowerCase();
+        if (TASK_PHRASES_SEQ.some(p => {
+          const re = new RegExp('(?<![\\w])' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w])', 'i');
+          return re.test(lc);
+        })) {
+          firstTaskIdx = i;
+          break;
+        }
+      }
+
+      // Rebuild: other sentences up to firstTaskIdx, then constraints, then rest
+      const reordered = [
+        ...otherSents.slice(0, firstTaskIdx),
+        ...constraintSents,
+        ...otherSents.slice(firstTaskIdx)
+      ].join('').trim();
+
+      if (reordered !== revised) {
+        revised = reordered;
+        changes.push('Moved constraint sentences (containing "do not", "avoid", "never", etc.) before the main task instruction — constraints applied before the task are more reliably followed.');
+      }
+    }
+  }
+
+  revised = revised.replace(/  +/g, ' ').trim();
+
+  return { revised, changes };
+}
+
+// ─── Card Renderer ────────────────────────────────────────────────────────────
+
+function renderCard(name, result, index) {
+  const isExpanded = result.rating !== 'strong';
+  const card = document.createElement('div');
+  card.className = 'card' + (isExpanded ? ' expanded' : '');
+  card.dataset.index = index;
+
+  const evidenceHtml = result.evidence && result.evidence.length > 0
+    ? `<div class="fix-label">Evidence</div><div class="evidence-chips">${result.evidence.map(e => `<span class="chip">${escapeHtml(e.term)}</span>`).join('')}</div>`
+    : '';
+
+  const fixHtml = result.fix
+    ? `<div class="fix-label">How to fix</div><div class="fix-suggestion">${escapeHtml(result.fix)}</div>`
+    : '';
+
+  card.innerHTML = `
+    <div class="card-header" onclick="toggleCard(${index})">
+      <div class="rating-dot ${ratingDotClass(result.rating)}"></div>
+      <div class="card-title">${escapeHtml(name)}</div>
+      <span class="rating-badge ${ratingBadgeClass(result.rating)}">${ratingLabel(result.rating)}</span>
+      <span class="chevron">&#9660;</span>
+    </div>
+    <div class="card-body">
+      <div class="diagnosis">${escapeHtml(result.diagnosis)}</div>
+      ${fixHtml}
+      ${evidenceHtml}
+    </div>
+  `;
+
+  return card;
+}
+
+function toggleCard(index) {
+  const cards = document.querySelectorAll('.card');
+  const card = cards[index];
+  if (card) card.classList.toggle('expanded');
+}
+
+// ─── Score Bar ────────────────────────────────────────────────────────────────
+
+function renderScoreBar(results) {
+  const bar = document.getElementById('score-bar');
+  bar.innerHTML = '';
+  const counts = { strong: 0, 'needs-work': 0, critical: 0 };
+  for (const r of results) counts[r.rating]++;
+
+  if (counts.critical > 0) {
+    const p = document.createElement('span');
+    p.className = 'score-pill critical';
+    p.textContent = counts.critical + ' Critical';
+    bar.appendChild(p);
+  }
+  if (counts['needs-work'] > 0) {
+    const p = document.createElement('span');
+    p.className = 'score-pill needs-work';
+    p.textContent = counts['needs-work'] + ' Needs Work';
+    bar.appendChild(p);
+  }
+  if (counts.strong > 0) {
+    const p = document.createElement('span');
+    p.className = 'score-pill strong';
+    p.textContent = counts.strong + ' Strong';
+    bar.appendChild(p);
+  }
+}
+
+// ─── Main Analyze Function ────────────────────────────────────────────────────
+
+function analyze() {
+  const text = document.getElementById('prompt-input').value.trim();
+  if (!text) {
+    alert('Paste a prompt to analyze.');
+    return;
+  }
+
+  const results = [
+    analyzeClarity(text),
+    analyzeContext(text),
+    analyzeScope(text),
+    analyzeRole(text),
+    analyzeSequencing(text),
+    analyzeReferences(text),
+    analyzeTokens(text)
+  ];
+
+  // Render score bar
+  renderScoreBar(results);
+
+  // Render cards
+  const grid = document.getElementById('cards-grid');
+  grid.innerHTML = '';
+  results.forEach((result, i) => {
+    grid.appendChild(renderCard(DIMENSION_NAMES[i], result, i));
+  });
+
+  // Show analysis section
+  document.getElementById('analysis-section').classList.add('visible');
+
+  // Generate revised prompt
+  const { revised, changes } = generateRevised(text, results);
+
+  document.getElementById('revised-prompt-text').value = revised;
+
+  // Render changelog
+  const changelogEl = document.getElementById('changelog');
+  if (changes.length > 0) {
+    changelogEl.innerHTML = `
+      <div class="changelog-title">What changed</div>
+      <ul>${changes.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+    `;
+  } else {
+    changelogEl.innerHTML = `<div class="changelog-title">What changed</div><p style="font-size:13px;color:#6b6860;margin-top:6px;">No changes applied — the prompt already meets the rewrite criteria.</p>`;
+  }
+
+  // Show revised section
+  document.getElementById('revised-section').classList.add('visible');
+
+  // Scroll to analysis
+  document.getElementById('analysis-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── Clear ────────────────────────────────────────────────────────────────────
+
+function clearAll() {
+  document.getElementById('prompt-input').value = '';
+  document.getElementById('analysis-section').classList.remove('visible');
+  document.getElementById('revised-section').classList.remove('visible');
+  document.getElementById('cards-grid').innerHTML = '';
+  document.getElementById('score-bar').innerHTML = '';
+  document.getElementById('revised-prompt-text').value = '';
+  document.getElementById('changelog').innerHTML = '';
+}
+
+// ─── Copy Revised ────────────────────────────────────────────────────────────
+
+function copyRevised() {
+  const ta = document.getElementById('revised-prompt-text');
+  navigator.clipboard.writeText(ta.value).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  }).catch(() => {
+    ta.select();
+    document.execCommand('copy');
+  });
+}
+
+// ─── Download ────────────────────────────────────────────────────────────────
+
+function downloadPage() {
+  const html = document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'prompt-optimizer.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ─── Enter key shortcut ───────────────────────────────────────────────────────
+
+document.getElementById('prompt-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+    analyze();
+  }
+});
+</script>
+
+</body>
+</html>

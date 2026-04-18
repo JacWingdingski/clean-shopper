@@ -16,6 +16,8 @@ interface FavouritesPageProps {
   user: User | null
   saved: Set<string>
   onSave: (id: string) => void
+  compareIds: Set<string>
+  onCompare: (product: Product) => void
   onBack: () => void
   onSignOut: () => void
   onFavouritesClick: () => void
@@ -31,7 +33,7 @@ function mapRow(row: any): Product {
   }
 }
 
-export default function FavouritesPage({ user, saved, onSave, onBack, onSignOut, onFavouritesClick }: FavouritesPageProps) {
+export default function FavouritesPage({ user, saved, onSave, compareIds, onCompare, onBack, onSignOut, onFavouritesClick }: FavouritesPageProps) {
   const [allProducts, setAllProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -138,8 +140,10 @@ export default function FavouritesPage({ user, saved, onSave, onBack, onSignOut,
                   category={product.category}
                   assessment={product.assessment}
                   isSaved={true}
+                  isInComparison={compareIds.has(product.id)}
                   onClick={() => {}}
                   onSave={() => onSave(product.id)}
+                  onCompare={() => onCompare(product)}
                 />
               ))}
             </div>

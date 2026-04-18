@@ -10,6 +10,8 @@ interface SearchPageProps {
   user: User | null
   saved: Set<string>
   onSave: (id: string) => void
+  compareIds: Set<string>
+  onCompare: (product: Product) => void
   onSignInClick: () => void
   onSignOut: () => void
   onFavouritesClick: () => void
@@ -35,7 +37,7 @@ function mapRow(row: any): Product {
   }
 }
 
-export default function SearchPage({ user, saved, onSave, onSignInClick, onSignOut, onFavouritesClick }: SearchPageProps) {
+export default function SearchPage({ user, saved, onSave, compareIds, onCompare, onSignInClick, onSignOut, onFavouritesClick }: SearchPageProps) {
   const [query, setQuery] = useState('')
   const [allProducts, setAllProducts] = useState<Product[]>([])
   const [results, setResults] = useState<Product[]>([])
@@ -200,8 +202,10 @@ export default function SearchPage({ user, saved, onSave, onSignInClick, onSignO
                     category={product.category}
                     assessment={product.assessment}
                     isSaved={saved.has(product.id)}
+                    isInComparison={compareIds.has(product.id)}
                     onClick={() => {}}
                     onSave={() => onSave(product.id)}
+                    onCompare={() => onCompare(product)}
                   />
                 ))}
               </div>
@@ -254,6 +258,8 @@ export default function SearchPage({ user, saved, onSave, onSignInClick, onSignO
                         products={categoryProducts}
                         saved={saved}
                         onSave={onSave}
+                        compareIds={compareIds}
+                        onCompare={onCompare}
                       />
                     )
                   })}

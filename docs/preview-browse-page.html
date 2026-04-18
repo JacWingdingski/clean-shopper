@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Page Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#4A7C59', light: '#7BA892', dark: '#2D5C3E', subtle: '#EAF2EC' },
+            error: '#A63D2F',
+            neutral: {
+              50: '#FAFAF7', 100: '#F2F1EC', 200: '#E5E3DB', 300: '#CCC9BC',
+              400: '#B0AC9E', 500: '#8C8779', 600: '#6B6659', 700: '#4A4640',
+              800: '#2E2B26', 900: '#1A1814',
+            },
+            surface: { page: '#FAFAF7', card: '#FFFFFF' },
+          },
+          fontSize: {
+            h2: ['1.953rem', { lineHeight: '1.2', letterSpacing: '-0.01em' }],
+            h3: ['1.563rem', { lineHeight: '1.25', letterSpacing: '-0.01em' }],
+            h4: ['1.25rem', { lineHeight: '1.3', letterSpacing: '-0.01em' }],
+            body: ['1rem', { lineHeight: '1.6' }],
+            small: ['0.875rem', { lineHeight: '1.5' }],
+            caption: ['0.75rem', { lineHeight: '1.4' }],
+          },
+          borderRadius: { sm: '6px', md: '10px', lg: '16px', full: '9999px' },
+          boxShadow: {
+            sm: '0 1px 3px rgba(26,24,20,0.06), 0 1px 2px rgba(26,24,20,0.04)',
+            md: '0 4px 12px rgba(26,24,20,0.08), 0 2px 4px rgba(26,24,20,0.04)',
+          },
+          maxWidth: { content: '1200px' },
+          transitionDuration: { fast: '120ms', normal: '200ms' },
+        },
+      },
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'DM Sans', sans-serif; }
+  </style>
+  <script>
+    const heartOutline = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>`
+    const heartFilled = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" /></svg>`
+    function toggleHeart(btn) {
+      const saved = btn.dataset.saved === 'true'
+      btn.dataset.saved = !saved
+      btn.innerHTML = saved ? heartOutline : heartFilled
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-surface-page px-4 py-10 md:px-12">
+<div class="max-w-content mx-auto flex flex-col gap-12">
+
+  <!-- Page header -->
+  <div>
+    <h1 class="text-h2 font-medium text-neutral-800">Browse Products</h1>
+    <p class="text-body text-neutral-500 mt-2">Explore products by category and see how they score for ingredient safety.</p>
+  </div>
+
+  <!-- Personal Care -->
+  <section class="flex flex-col gap-6">
+    <h2 class="text-h3 font-medium text-neutral-800">Personal Care</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <article class="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col cursor-pointer hover:shadow-md transition-shadow duration-normal overflow-hidden">
+        <div class="w-full h-40 bg-neutral-100 overflow-hidden">
+          <img src="https://loremflickr.com/400/200/cleanser,skincare" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-6 flex flex-col gap-3 flex-1">
+          <div class="flex flex-col gap-1">
+            <h3 class="text-h4 font-medium text-neutral-800">Gentle Skin Cleanser</h3>
+            <span class="text-small text-neutral-500">Cetaphil</span>
+          </div>
+          <span class="self-start text-caption text-neutral-400">Personal Care</span>
+          <div class="flex items-center justify-between mt-auto pt-2">
+            <span class="text-caption font-medium px-3 py-1 rounded-full bg-primary-subtle text-primary-dark">Clean</span>
+            <button data-saved="false" onclick="toggleHeart(this)" class="text-error transition-colors duration-fast"><?xml version="1.0"?>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col cursor-pointer hover:shadow-md transition-shadow duration-normal overflow-hidden">
+        <div class="w-full h-40 bg-neutral-100 overflow-hidden">
+          <img src="https://loremflickr.com/400/200/face,scrub" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-6 flex flex-col gap-3 flex-1">
+          <div class="flex flex-col gap-1">
+            <h3 class="text-h4 font-medium text-neutral-800">Deep Clean Facial Scrub</h3>
+            <span class="text-small text-neutral-500">Neutrogena</span>
+          </div>
+          <span class="self-start text-caption text-neutral-400">Personal Care</span>
+          <div class="flex items-center justify-between mt-auto pt-2">
+            <span class="text-caption font-medium px-3 py-1 rounded-full bg-red-50 text-error">Not Clean</span>
+            <button data-saved="false" onclick="toggleHeart(this)" class="text-error transition-colors duration-fast">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Home Cleaning -->
+  <section class="flex flex-col gap-6">
+    <h2 class="text-h3 font-medium text-neutral-800">Home Cleaning</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <article class="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col cursor-pointer hover:shadow-md transition-shadow duration-normal overflow-hidden">
+        <div class="w-full h-40 bg-neutral-100 overflow-hidden">
+          <img src="https://loremflickr.com/400/200/cleaning,spray" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-6 flex flex-col gap-3 flex-1">
+          <div class="flex flex-col gap-1">
+            <h3 class="text-h4 font-medium text-neutral-800">All-Purpose Cleaner</h3>
+            <span class="text-small text-neutral-500">Method</span>
+          </div>
+          <span class="self-start text-caption text-neutral-400">Home Cleaning</span>
+          <div class="flex items-center justify-between mt-auto pt-2">
+            <span class="text-caption font-medium px-3 py-1 rounded-full bg-primary-subtle text-primary-dark">Clean</span>
+            <button data-saved="false" onclick="toggleHeart(this)" class="text-error transition-colors duration-fast">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col cursor-pointer hover:shadow-md transition-shadow duration-normal overflow-hidden">
+        <div class="w-full h-40 bg-neutral-100 overflow-hidden">
+          <img src="https://loremflickr.com/400/200/disinfectant,cleaning" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-6 flex flex-col gap-3 flex-1">
+          <div class="flex flex-col gap-1">
+            <h3 class="text-h4 font-medium text-neutral-800">Disinfectant Spray</h3>
+            <span class="text-small text-neutral-500">Lysol</span>
+          </div>
+          <span class="self-start text-caption text-neutral-400">Home Cleaning</span>
+          <div class="flex items-center justify-between mt-auto pt-2">
+            <span class="text-caption font-medium px-3 py-1 rounded-full bg-red-50 text-error">Not Clean</span>
+            <button data-saved="false" onclick="toggleHeart(this)" class="text-error transition-colors duration-fast">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Baby Care -->
+  <section class="flex flex-col gap-6">
+    <h2 class="text-h3 font-medium text-neutral-800">Baby Care</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <article class="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col cursor-pointer hover:shadow-md transition-shadow duration-normal overflow-hidden">
+        <div class="w-full h-40 bg-neutral-100 overflow-hidden">
+          <img src="https://loremflickr.com/400/200/baby,lotion" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-6 flex flex-col gap-3 flex-1">
+          <div class="flex flex-col gap-1">
+            <h3 class="text-h4 font-medium text-neutral-800">Baby Daily Moisture Lotion</h3>
+            <span class="text-small text-neutral-500">Aveeno Baby</span>
+          </div>
+          <span class="self-start text-caption text-neutral-400">Baby Care</span>
+          <div class="flex items-center justify-between mt-auto pt-2">
+            <span class="text-caption font-medium px-3 py-1 rounded-full bg-primary-subtle text-primary-dark">Clean</span>
+            <button data-saved="false" onclick="toggleHeart(this)" class="text-error transition-colors duration-fast">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col cursor-pointer hover:shadow-md transition-shadow duration-normal overflow-hidden">
+        <div class="w-full h-40 bg-neutral-100 overflow-hidden">
+          <img src="https://loremflickr.com/400/200/baby,shampoo" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-6 flex flex-col gap-3 flex-1">
+          <div class="flex flex-col gap-1">
+            <h3 class="text-h4 font-medium text-neutral-800">Gentle Baby Shampoo</h3>
+            <span class="text-small text-neutral-500">Johnson's</span>
+          </div>
+          <span class="self-start text-caption text-neutral-400">Baby Care</span>
+          <div class="flex items-center justify-between mt-auto pt-2">
+            <span class="text-caption font-medium px-3 py-1 rounded-full bg-neutral-100 text-neutral-500">Unassessed</span>
+            <button data-saved="false" onclick="toggleHeart(this)" class="text-error transition-colors duration-fast">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

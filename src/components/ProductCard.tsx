@@ -6,6 +6,8 @@ interface ProductCardProps {
   onClick: () => void
   onSave?: () => void
   isSaved?: boolean
+  onCompare?: () => void
+  isInComparison?: boolean
   description?: string
   imageUrl?: string
 }
@@ -36,6 +38,8 @@ export default function ProductCard({
   onClick,
   onSave,
   isSaved = false,
+  onCompare,
+  isInComparison = false,
   description,
   imageUrl,
 }: ProductCardProps) {
@@ -84,32 +88,52 @@ export default function ProductCard({
         </p>
       )}
 
-      {/* Bottom row: assessment badge + save button */}
+      {/* Bottom row: assessment badge + action buttons */}
       <div className="flex items-center justify-between mt-auto pt-2">
         <span className={`text-caption font-medium px-3 py-1 rounded-full ${badge.classes}`}>
           {badge.label}
         </span>
 
-        {onSave && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              onSave()
-            }}
-            aria-label={isSaved ? 'Remove from library' : 'Save to library'}
-            className="text-error transition-colors duration-fast"
-          >
-            {isSaved ? (
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-                <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+        <div className="flex items-center gap-1">
+          {/* Compare toggle */}
+          {onCompare && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                onCompare()
+              }}
+              aria-label={isInComparison ? 'Remove from comparison' : 'Add to comparison'}
+              className={`transition-colors duration-fast ${isInComparison ? 'text-primary' : 'text-neutral-400 hover:text-neutral-600'}`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5">
+                <rect x="3" y="4" width="8" height="16" rx="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <rect x="13" y="4" width="8" height="16" rx="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-              </svg>
-            )}
-          </button>
-        )}
+            </button>
+          )}
+
+          {/* Save (heart) toggle */}
+          {onSave && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                onSave()
+              }}
+              aria-label={isSaved ? 'Remove from library' : 'Save to library'}
+              className="text-error transition-colors duration-fast"
+            >
+              {isSaved ? (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+                  <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                </svg>
+              )}
+            </button>
+          )}
+        </div>
       </div>
       </div>
     </article>

@@ -5,8 +5,40 @@ import SignInPage from './features/auth/SignInPage'
 import SignUpPage from './features/auth/SignUpPage'
 import SearchPage from './features/search/SearchPage'
 import FavouritesPage from './features/favourites/FavouritesPage'
+import ComparisonView from './features/comparison/ComparisonView'
+import CompareBar from './components/CompareBar'
+import Toast from './components/Toast'
+import type { CompareProduct, Ingredient } from './lib/types'
 
-type View = 'app' | 'signin' | 'signup' | 'favourites'
+type View = 'app' | 'signin' | 'signup' | 'favourites' | 'compare'
+
+function getMockIngredients(assessment: 'clean' | 'not-clean' | 'unknown'): Ingredient[] {
+  if (assessment === 'clean') {
+    return [
+      { name: 'Water', rating: 'safe', score: 1 },
+      { name: 'Glycerin', rating: 'safe', score: 2 },
+      { name: 'Aloe Vera', rating: 'safe', score: 1 },
+      { name: 'Citric Acid', rating: 'safe', score: 2 },
+      { name: 'Tocopherol', rating: 'safe', score: 2 },
+    ]
+  }
+  if (assessment === 'not-clean') {
+    return [
+      { name: 'Sodium Lauryl Sulfate', rating: 'hazardous', score: 8 },
+      { name: 'Fragrance', rating: 'hazardous', score: 8 },
+      { name: 'Propylene Glycol', rating: 'moderate', score: 4 },
+      { name: 'Methylparaben', rating: 'moderate', score: 5 },
+      { name: 'Water', rating: 'safe', score: 1 },
+    ]
+  }
+  return [
+    { name: 'Water', rating: 'safe', score: 1 },
+    { name: 'Unknown Compound A', rating: 'unknown' },
+    { name: 'Unknown Compound B', rating: 'unknown' },
+    { name: 'Fragrance', rating: 'moderate', score: 5 },
+    { name: 'Preservative X', rating: 'unknown' },
+  ]
+}
 
 const INACTIVITY_LIMIT = 24 * 60 * 60 * 1000 // 24 hours in ms
 const ACTIVITY_KEY = 'cs_last_activity'
@@ -25,7 +57,40 @@ export default function App() {
   const [view, setView] = useState<View>('app')
   const [user, setUser] = useState<User | null>(null)
   const [saved, setSaved] = useState<Set<string>>(new Set())
+  const [compareList, setCompareList] = useState<CompareProduct[]>([])
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null)
   const activityListenersAdded = useRef(false)
+
+  const compareIds = new Set(compareList.map((p) => p.id))
+
+  function showToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
+    setToast({ message, type })
+  }
+
+  function handleAddToCompare(product: { id: string; name: string; brand: string; category: string; assessment: 'clean' | 'not-clean' | 'unknown' }) {
+    const isAlreadyAdded = compareList.some((p) => p.id === product.id)
+    if (isAlreadyAdded) {
+      setCompareList((prev) => prev.filter((p) => p.id !== product.id))
+      return
+    }
+    if (compareList.length >= 3) {
+      showToast('You can compare up to 3 products at a time.', 'info')
+      return
+    }
+    const compareProduct: CompareProduct = {
+      ...product,
+      ingredients: getMockIngredients(product.assessment),
+    }
+    setCompareList((prev) => [...prev, compareProduct])
+  }
+
+  function handleRemoveFromCompare(id: string) {
+    setCompareList((prev) => prev.filter((p) => p.id !== id))
+  }
+
+  function handleClearCompare() {
+    setCompareList([])
+  }
 
   // Restore session and check inactivity on mount
   useEffect(() => {
@@ -99,10 +164,39 @@ export default function App() {
 
   if (view === 'favourites') {
     return (
-      <FavouritesPage
+      <>
+        <FavouritesPage
+          user={user}
+          saved={saved}
+          onSave={toggleSave}
+          compareIds={compareIds}
+          onCompare={handleAddToCompare}
+          onBack={() => setView('app')}
+          onSignOut={handleSignOut}
+          onFavouritesClick={() => setView('favourites')}
+        />
+        {compareList.length > 0 && (
+          <CompareBar
+            selected={compareList}
+            onRemove={handleRemoveFromCompare}
+            onCompare={() => setView('compare')}
+            onClear={handleClearCompare}
+          />
+        )}
+        {toast && (
+          <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />
+        )}
+      </>
+    )
+  }
+
+  if (view === 'compare') {
+    return (
+      <ComparisonView
+        products={compareList}
         user={user}
-        saved={saved}
-        onSave={toggleSave}
+        onRemove={handleRemoveFromCompare}
+        onClear={handleClearCompare}
         onBack={() => setView('app')}
         onSignOut={handleSignOut}
         onFavouritesClick={() => setView('favourites')}
@@ -111,13 +205,28 @@ export default function App() {
   }
 
   return (
-    <SearchPage
-      user={user}
-      saved={saved}
-      onSave={toggleSave}
-      onSignInClick={() => setView('signin')}
-      onSignOut={handleSignOut}
-      onFavouritesClick={() => setView('favourites')}
-    />
+    <>
+      <SearchPage
+        user={user}
+        saved={saved}
+        onSave={toggleSave}
+        compareIds={compareIds}
+        onCompare={handleAddToCompare}
+        onSignInClick={() => setView('signin')}
+        onSignOut={handleSignOut}
+        onFavouritesClick={() => setView('favourites')}
+      />
+      {compareList.length > 0 && (
+        <CompareBar
+          selected={compareList}
+          onRemove={handleRemoveFromCompare}
+          onCompare={() => setView('compare')}
+          onClear={handleClearCompare}
+        />
+      )}
+      {toast && (
+        <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />
+      )}
+    </>
   )
 }

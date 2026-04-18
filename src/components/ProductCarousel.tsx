@@ -14,9 +14,11 @@ interface ProductCarouselProps {
   products: Product[]
   saved: Set<string>
   onSave: (id: string) => void
+  compareIds?: Set<string>
+  onCompare?: (product: Product) => void
 }
 
-export default function ProductCarousel({ title, products, saved, onSave }: ProductCarouselProps) {
+export default function ProductCarousel({ title, products, saved, onSave, compareIds, onCompare }: ProductCarouselProps) {
   const trackRef = useRef<HTMLUListElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
@@ -95,8 +97,10 @@ export default function ProductCarousel({ title, products, saved, onSave }: Prod
               category={product.category}
               assessment={product.assessment}
               isSaved={saved.has(product.id)}
+              isInComparison={compareIds?.has(product.id) ?? false}
               onClick={() => {}}
               onSave={() => onSave(product.id)}
+              onCompare={onCompare ? () => onCompare(product) : undefined}
             />
           </li>
         ))}
