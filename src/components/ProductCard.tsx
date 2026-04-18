@@ -43,6 +43,7 @@ export default function ProductCard({
 
   return (
     <article
+      data-testid="product-card"
       onClick={onClick}
       className="bg-surface-card rounded-lg shadow-sm border border-neutral-200 flex flex-col w-card shrink-0 transition-shadow duration-normal ease-default hover:shadow-md cursor-pointer overflow-hidden"
     >
