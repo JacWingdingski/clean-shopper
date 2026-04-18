@@ -17,7 +17,7 @@ interface ProductCarouselProps {
 }
 
 export default function ProductCarousel({ title, products, saved, onSave }: ProductCarouselProps) {
-  const trackRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLUListElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
 
